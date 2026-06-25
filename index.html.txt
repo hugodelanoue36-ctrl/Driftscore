@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DriftScore Live</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#0f0f0f;
+    color:white;
+}
+
+header{
+    background:#c40000;
+    padding:15px;
+    text-align:center;
+    font-size:22px;
+    font-weight:bold;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+    padding:20px;
+}
+
+.card{
+    background:#1e1e1e;
+    padding:15px;
+    border-radius:10px;
+    margin-bottom:15px;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:5px 0;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    background:#c40000;
+    border:none;
+    color:white;
+    cursor:pointer;
+    margin-top:5px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    border:1px solid #333;
+    padding:8px;
+    text-align:center;
+}
+
+.search{
+    padding:10px;
+    width:100%;
+    margin-bottom:10px;
+}
+
+.badge{
+    padding:3px 8px;
+    border-radius:5px;
+    font-size:12px;
+}
+
+.pro {background:gold;color:black;}
+.expert {background:purple;}
+.amateur {background:gray;}
+.legend {background:cyan;color:black;}
+</style>
+</head>
+
+<body>
+
+<header>🏁 DriftScore Live</header>
+
+<div class="container">
+
+<div class="card">
+<h2>Ajouter un drift</h2>
+
+<input id="pilote" placeholder="Nom du pilote">
+<input id="voiture" placeholder="Voiture">
+
+<input id="angle" type="number" placeholder="Angle /10">
+<input id="proprete" type="number" placeholder="Propreté /10">
+<input id="freestyle" type="number" placeholder="Freestyle /10">
+<input id="difficulte" type="number" placeholder="Difficulté /10">
+<input id="viewers" type="number" placeholder="Note viewers /10">
+
+<button onclick="ajouter()">Ajouter</button>
+</div>
+
+<div class="card">
+<h2>Recherche pilote</h2>
+<input class="search" id="search" oninput="render()" placeholder="Tape un pilote ou voiture...">
+</div>
+
+<div class="card">
+<h2>Classement</h2>
+<table>
+<thead>
+<tr>
+<th>Pilote</th>
+<th>Voiture</th>
+<th>Score /60</th>
+<th>Niveau</th>
+</tr>
+</thead>
+<tbody id="table"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("drift")) || [];
+
+function calc(a,p,f,d,v){
+    return a+p+f+d+v;
+}
+
+function level(score){
+    if(score>=55) return "<span class='badge legend'>Légende</span>";
+    if(score>=45) return "<span class='badge pro'>Pro</span>";
+    if(score>=35) return "<span class='badge expert'>Expert</span>";
+    return "<span class='badge amateur'>Amateur</span>";
+}
+
+function ajouter(){
+    let obj = {
+        pilote: pilote.value,
+        voiture: voiture.value,
+        angle: +angle.value,
+        proprete: +proprete.value,
+        freestyle: +freestyle.value,
+        difficulte: +difficulte.value,
+        viewers: +viewers.value
+    };
+
+    obj.score = calc(obj.angle,obj.proprete,obj.freestyle,obj.difficulte,obj.viewers);
+
+    data.push(obj);
+    localStorage.setItem("drift", JSON.stringify(data));
+
+    render();
+}
+
+function render(){
+
+    let filter = search.value?.toLowerCase() || "";
+
+    let sorted = [...data].sort((a,b)=>b.score-a.score);
+
+    let html = "";
+
+    sorted.forEach(d=>{
+
+        if(
+            d.pilote.toLowerCase().includes(filter) ||
+            d.voiture.toLowerCase().includes(filter)
+        ){
+            html += `
+            <tr>
+                <td>${d.pilote}</td>
+                <td>${d.voiture}</td>
+                <td>${d.score}/60</td>
+                <td>${level(d.score)}</td>
+            </tr>
+            `;
+        }
+    });
+
+    table.innerHTML = html;
+}
+
+render();
+</script>
+
+</body>
+</html>
